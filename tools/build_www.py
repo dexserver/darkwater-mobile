@@ -49,6 +49,14 @@ def main():
     html = tpl.replace('<!-- DW_BODY -->', body)
     (WWW / 'index.html').write_text(html, encoding='utf-8')
 
+    # GitHub Pages mirror (Settings → Pages → main /docs), so the site can be
+    # served without an Actions deployment when the repo app lacks Pages write.
+    DOCS = PROJ / 'docs'
+    if DOCS.exists():
+        shutil.rmtree(DOCS)
+    shutil.copytree(WWW, DOCS)
+    (DOCS / '.nojekyll').write_text('', encoding='utf-8')
+
     vendor = WWW / 'assets' / 'vendor' / 'mqtt.min.js'
     if not vendor.exists():
         print('WARNING: assets/vendor/mqtt.min.js missing — run tools/fetch_vendor.sh')

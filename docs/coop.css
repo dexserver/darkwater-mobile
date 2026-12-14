@@ -1,0 +1,162 @@
+/* ============================================================
+   DARKWATER CO-OP — invite-link multiplayer UI
+   (style.css 뒤에 로드되어 같은 토큰을 그대로 쓴다)
+   ============================================================ */
+
+/* ---------- floating status pill ---------- */
+#cw-pill{
+  position:fixed; left:8px; z-index:62;
+  top:calc(env(safe-area-inset-top,0px) + 48px);
+  display:none; align-items:center; gap:6px;
+  height:24px; padding:0 9px 0 7px; border-radius:999px;
+  background:rgba(9,16,13,.86); color:var(--gold-hi);
+  font-size:11px; font-weight:700; letter-spacing:.02em;
+  box-shadow:0 0 0 1px rgba(201,167,94,.42) inset,0 4px 12px rgba(0,0,0,.45);
+  backdrop-filter:blur(6px); max-width:62vw; white-space:nowrap; overflow:hidden;
+}
+#cw-pill.on{display:inline-flex}
+#cw-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--aqua);box-shadow:0 0 6px rgba(95,214,184,.9);flex:0 0 auto}
+#cw-pill.off .dot{background:var(--blood);box-shadow:0 0 6px rgba(194,81,63,.8);animation:pulse 1.1s infinite}
+#cw-pill.solo{opacity:.9}
+#cw-pill b{font-weight:800;letter-spacing:.06em}
+#cw-pill .n{color:var(--dim);font-weight:600}
+
+/* ---------- turn banner ---------- */
+#cw-turnbar{
+  position:fixed; left:0; right:0; z-index:63;
+  top:calc(env(safe-area-inset-top,0px) + 80px);
+  display:none; justify-content:center; pointer-events:none;
+}
+#cw-turnbar.on{display:flex}
+#cw-turnbar>span{
+  pointer-events:auto; display:inline-flex; align-items:center; gap:7px;
+  max-width:92vw; padding:6px 13px; border-radius:999px;
+  font-size:12px; font-weight:700; letter-spacing:.01em;
+  background:rgba(10,18,14,.94); color:var(--dim);
+  box-shadow:0 0 0 1px rgba(201,167,94,.28) inset,0 8px 20px rgba(0,0,0,.5);
+  animation:tin .2s ease both;
+}
+#cw-turnbar.mine>span{color:#12210f;background:linear-gradient(180deg,#e0c07a,#b78f45);
+  box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 8px 20px rgba(0,0,0,.5)}
+#cw-turnbar.mine .spin{display:none}
+#cw-turnbar .spin{width:9px;height:9px;border-radius:50%;border:1.6px solid rgba(201,167,94,.35);
+  border-top-color:var(--gold-hi);animation:cwspin .9s linear infinite}
+@keyframes cwspin{to{transform:rotate(360deg)}}
+
+/* 잠금 상태 — 남의 턴에는 내 행동 패널이 눌리지 않는다 */
+body.cw-locked #actbar{pointer-events:none;opacity:.5;filter:grayscale(.45)}
+body.cw-locked #pendhint{pointer-events:none;opacity:.6}
+
+/* ---------- modal ---------- */
+#cw-modal{
+  position:fixed; inset:0; z-index:90; display:none;
+  align-items:center; justify-content:center; padding:14px;
+  background:rgba(3,7,5,.72); backdrop-filter:blur(3px);
+  animation:fadeIn .2s ease both;
+}
+#cw-modal.on{display:flex}
+#cw-modal .cw-box{
+  width:100%; max-width:470px; max-height:90vh; overflow:auto;
+  background:linear-gradient(180deg,rgba(21,32,26,.99),rgba(11,18,15,.99));
+  border-radius:16px; padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));
+  box-shadow:0 0 0 1px rgba(201,167,94,.34) inset,0 18px 50px rgba(0,0,0,.65);
+}
+.cw-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.cw-head .k{font-family:"Barlow Condensed",Pretendard,sans-serif;letter-spacing:.2em;
+  text-transform:uppercase;font-size:10px;color:var(--gold);font-weight:700}
+.cw-head h3{margin:2px 0 0;font-size:19px;line-height:1.2}
+.cw-head .x{margin-left:auto;width:32px;height:32px;border-radius:9px;color:var(--dim);
+  font-size:16px;display:grid;place-items:center;box-shadow:0 0 0 1px var(--line-soft) inset}
+.cw-sub{font-size:12px;color:var(--dim);line-height:1.5;margin:-4px 0 10px}
+
+.cw-tabs{display:flex;gap:6px;margin:0 0 12px;background:rgba(9,15,12,.6);padding:4px;border-radius:11px;
+  box-shadow:0 0 0 1px var(--line-soft) inset}
+.cw-tabs button{flex:1;min-height:36px;border-radius:8px;font-size:13px;font-weight:700;color:var(--dim)}
+.cw-tabs button.on{background:linear-gradient(180deg,rgba(224,192,122,.95),rgba(183,143,69,.95));color:#1b1408;
+  box-shadow:0 1px 0 rgba(255,255,255,.3) inset}
+
+.cw-field{display:block;margin:0 0 10px}
+.cw-field>span{display:block;font-size:11px;color:var(--dim);margin:0 0 4px;letter-spacing:.03em}
+.cw-field input{
+  width:100%;height:44px;padding:0 12px;border-radius:10px;font-size:15px;font-weight:600;
+  background:rgba(6,11,9,.85);color:var(--text);border:0;
+  box-shadow:0 0 0 1px rgba(201,167,94,.3) inset;outline:none;
+  font-family:inherit;letter-spacing:.02em;
+}
+.cw-field input:focus{box-shadow:0 0 0 1.5px rgba(239,215,156,.75) inset}
+.cw-field input.code{text-transform:uppercase;letter-spacing:.22em;font-weight:800;text-align:center;font-size:18px}
+.cw-field small{display:block;color:var(--dim2);font-size:10.5px;margin-top:4px}
+
+.cw-actions{display:flex;gap:8px;margin-top:4px}
+.cw-actions .btn{flex:1}
+.cw-note{font-size:11.5px;color:var(--dim);line-height:1.55;margin:10px 0 0;
+  padding:9px 11px;border-radius:10px;background:rgba(63,143,109,.12);
+  box-shadow:0 0 0 1px rgba(95,214,184,.18) inset}
+.cw-note b{color:var(--gold-hi)}
+body[data-wide] .cw-note{font-size:12px}
+
+/* ---------- party picker ---------- */
+.cw-party{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+.cw-party button{
+  display:flex;align-items:center;gap:6px;min-height:34px;padding:0 10px 0 4px;border-radius:999px;
+  background:rgba(11,18,15,.8);box-shadow:0 0 0 1px var(--line-soft) inset;font-size:12px;font-weight:700;color:var(--dim)}
+.cw-party button img,.cw-party button .av{width:26px;height:26px;border-radius:50%;overflow:hidden;flex:0 0 auto;background:#111}
+.cw-party button.on{color:#12210f;background:linear-gradient(180deg,#e0c07a,#b78f45);
+  box-shadow:0 1px 0 rgba(255,255,255,.3) inset}
+.cw-party button:disabled{opacity:.4}
+
+/* ---------- room panel ---------- */
+.cw-room{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;margin:0 0 10px;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(63,143,109,.28),rgba(10,17,14,.9));
+  box-shadow:0 0 0 1px rgba(201,167,94,.3) inset}
+.cw-room .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.cw-room .code{font-size:22px;font-weight:800;letter-spacing:.12em;color:var(--gold-hi);font-variant-numeric:tabular-nums}
+.cw-room .st{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11px;color:var(--dim)}
+.cw-room .st i{width:7px;height:7px;border-radius:50%;background:var(--aqua)}
+.cw-room .st.off i{background:var(--blood);animation:pulse 1.1s infinite}
+
+.cw-invite{display:flex;gap:6px;margin:0 0 6px}
+.cw-invite .url{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:11px;color:var(--dim);padding:9px 10px;border-radius:9px;background:rgba(6,11,9,.75);
+  box-shadow:0 0 0 1px var(--line-soft) inset;font-family:ui-monospace,Menlo,monospace}
+.cw-invite button{flex:0 0 auto;min-height:34px;padding:0 11px;border-radius:9px;font-size:12px;font-weight:700;
+  color:var(--gold-hi);box-shadow:0 0 0 1px var(--line) inset;background:rgba(20,32,26,.9)}
+
+.cw-members{display:flex;flex-direction:column;gap:6px;margin:4px 0 2px}
+.cw-mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;
+  padding:8px 10px;border-radius:10px;background:rgba(9,16,12,.7);
+  box-shadow:0 0 0 1px var(--line-soft) inset}
+.cw-mrow .who{grid-column:1;min-width:0}
+.cw-mrow .who b{display:block;font-size:12.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cw-mrow .who small{font-size:10px;color:var(--dim2);white-space:nowrap}
+.cw-mrow .tags{grid-column:2;display:flex;gap:4px;align-items:center;justify-content:flex-end}
+.cw-mrow .tag{font-size:9.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:999px;
+  color:#12210f;background:var(--gold);text-transform:uppercase;white-space:nowrap;flex:0 0 auto}
+.cw-mrow .tag.me{background:var(--aqua)}
+.cw-mrow .tag.off{background:rgba(194,81,63,.9);color:#fff}
+.cw-mrow .hs{grid-column:1 / -1;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-start;margin-top:2px}
+.cw-hchip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px 0 3px;border-radius:999px;
+  font-size:10.5px;font-weight:800;background:rgba(20,32,26,.95);color:var(--dim);
+  box-shadow:0 0 0 1px var(--line-soft) inset}
+.cw-hchip .av{width:18px;height:18px;border-radius:50%;overflow:hidden;background:#111;flex:0 0 auto}
+.cw-hchip.free{color:var(--dim2);opacity:.8}
+.cw-hchip.mine{color:#12210f;background:linear-gradient(180deg,#e0c07a,#b78f45);box-shadow:none}
+
+.cw-sec{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:12px 0 5px}
+
+/* ---------- misc ---------- */
+.cw-busy{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--dim);padding:14px 4px}
+.cw-busy .spin{width:14px;height:14px;border-radius:50%;border:2px solid rgba(201,167,94,.3);
+  border-top-color:var(--gold-hi);animation:cwspin .8s linear infinite}
+.cw-err{color:#f0b4a8;font-size:12px;margin:8px 0 0;line-height:1.5}
+.cw-ok{color:#8ff0c8}
+.cw-foot{display:flex;gap:6px;margin-top:12px}
+.cw-foot .btn{flex:1}
+.cw-foot .btn.link{background:none;box-shadow:none;color:var(--dim2);font-size:12px;min-height:36px;font-weight:600}
+.cw-kbd{font-family:ui-monospace,Menlo,monospace;background:rgba(201,167,94,.14);padding:1px 5px;border-radius:5px;color:var(--gold-hi)}
+
+/* 좁은 화면 보정 */
+@media (max-width:360px){
+  #cw-modal .cw-box{padding:12px}
+  .cw-room .code{font-size:19px}
+}

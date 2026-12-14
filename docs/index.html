@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b1210">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="다크워터">
+<meta name="description" content="워해머 퀘스트: 다크워터 — 비취 수도원의 다섯 조우를 뚫는 협력 헥스 보드게임. 초대 링크로 친구와 실시간 협동 플레이.">
+<meta name="dw-version" content="1.0.0">
+<title>워해머 퀘스트: 다크워터</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="coop.css">
+</head>
+<body>
+<svg id="artdefs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"></svg>
+
+<div id="app">
+
+  <!-- ================= TITLE ================= -->
+  <section class="screen on" id="scr-title">
+    <div class="t-bg"><img src="assets/nurgle.jpg" alt=""></div>
+    <div class="t-veil"></div>
+    <div class="t-wrap">
+      <svg class="t-sigil" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="#c9a75e" stroke-width="1" opacity=".55"/>
+        <circle cx="32" cy="32" r="22" fill="none" stroke="#c9a75e" stroke-width=".6" opacity=".35"/>
+        <path d="M32 9 L36 26 L53 32 L36 38 L32 55 L28 38 L11 32 L28 26 Z" fill="#c9a75e" opacity=".75"/>
+        <circle cx="32" cy="32" r="4" fill="#0b1210" stroke="#efd79c" stroke-width="1"/>
+      </svg>
+      <div class="t-art"><img src="assets/heroes.jpg" alt="다크워터의 영웅들"></div>
+      <div class="t-kicker"><span></span><div class="eyebrow">Warhammer Quest</div><span></span></div>
+      <h1>다크워터<em>DARKWATER</em></h1>
+      <p class="t-lede">비취 수도원이 부패에 잠겼다.<br>영웅의 무리를 이끌고 다섯 조우를 뚫고<br>영원샘의 심장으로 향하라.</p>
+      <div class="t-btns">
+        <button class="btn" id="btn-new">새 여정 시작</button>
+        <div class="row">
+          <button class="btn ghost" id="btn-continue">이어서 하기</button>
+          <button class="btn ghost" id="btn-bestiary">도감</button>
+        </div>
+      </div>
+      <div class="t-arts"><span data-artsw data-wide="1"></span></div>
+      <div class="t-meta">
+        <span class="chip">1~4인 · 협력</span>
+        <span class="chip">주사위 · 헥스</span>
+        <span class="chip gold">한글판</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PARTY ================= -->
+  <section class="screen" id="scr-party">
+    <div class="scr-head">
+      <button class="back" data-back="title">‹</button>
+      <div style="flex:1;min-width:0">
+        <h2>파티 구성</h2>
+        <div class="sub">영웅 1~4명을 선택하세요 · 4명 권장</div>
+      </div>
+      <span data-artsw></span>
+    </div>
+    <div class="scroll">
+      <div class="pad">
+        <div class="slots" id="slots"></div>
+        <div class="hgrid" id="hgrid"></div>
+      </div>
+    </div>
+    <div class="party-foot">
+      <div class="cnt"><b id="party-count">0</b> / 4 명</div>
+      <button class="btn sm ghost" id="btn-recommend">추천 4인</button>
+      <button class="btn sm" id="btn-begin">여정 시작</button>
+    </div>
+  </section>
+
+  <!-- ================= CAMPAIGN ================= -->
+  <section class="screen" id="scr-campaign">
+    <div class="scr-head">
+      <button class="back" data-back="title">‹</button>
+      <div style="flex:1;min-width:0">
+        <h2>비취 수도원</h2>
+        <div class="sub">다섯 조우 · 영원샘의 심장</div>
+      </div>
+      <span data-artsw></span>
+      <button class="back" id="btn-camp-bestiary" title="도감">✦</button>
+    </div>
+    <div class="camp-wrap">
+      <div class="camp-bg"></div>
+      <div class="camp-in">
+        <div class="camp-title">
+          <div class="eyebrow">The Jade Abbey</div>
+          <h2>캠페인 지도</h2>
+          <p id="camp-sub">부패가 번지는 순서를 따라 나아가세요.</p>
+        </div>
+        <ol class="path" id="path"></ol>
+        <div class="teamline" id="teamline"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BATTLE ================= -->
+  <section class="screen" id="scr-battle">
+    <div class="bt-top">
+      <button class="back" id="btn-menu" title="메뉴">☰</button>
+      <div class="tt">
+        <div class="nm" id="bt-enc">조우</div>
+        <div class="ob" id="bt-obj">목표</div>
+      </div>
+      <span data-artsw></span>
+      <div class="rtrack" id="rtrack"></div>
+    </div>
+    <div class="bt-main">
+      <div class="bt-board">
+        <div class="map-frame"><div class="actchip" id="actchip"></div><div class="pendhint" id="pendhint" hidden></div><svg id="map" viewBox="-14 -18 528 504" preserveAspectRatio="xMidYMid meet"></svg><svg id="fx" viewBox="-14 -18 528 504" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
+        <div class="bt-strip" id="initiative"></div>
+      </div>
+      <aside class="bt-side">
+        <div class="side-roster" id="roster"></div>
+        <div class="side-log" id="log"></div>
+      </aside>
+    </div>
+    <div class="logline" id="logline"></div>
+    <div class="actbar" id="actbar"></div>
+  </section>
+
+  <!-- ================= REWARD ================= -->
+  <section class="screen" id="scr-reward">
+    <div class="camp-wrap">
+      <div class="camp-bg" style="opacity:.16"></div>
+      <div class="camp-in" id="reward-in"></div>
+    </div>
+  </section>
+
+  <!-- ================= BESTIARY ================= -->
+  <section class="screen" id="scr-bestiary">
+    <div class="scr-head">
+      <button class="back" data-back="title">‹</button>
+      <div style="flex:1;min-width:0">
+        <h2>도감</h2>
+        <div class="sub">영웅 · 적 · 보스</div>
+      </div>
+      <span data-artsw></span>
+    </div>
+    <div class="btabs" id="btabs">
+      <button data-tab="heroes" class="on">영웅 7</button>
+      <button data-tab="enemies">적 5</button>
+      <button data-tab="bosses">보스 4</button>
+    </div>
+    <div class="scroll"><div class="pad" id="bestiary-in"></div></div>
+  </section>
+
+  <div class="modal" id="modal" hidden></div>
+  <div class="dice-layer" id="dice" hidden></div>
+</div>
+
+<script src="assets/vendor/mqtt.min.js"></script>
+<script src="data.js"></script>
+<script src="art.js"></script>
+<script src="engine.js"></script>
+<script src="fx.js"></script>
+<script src="dice3d.js"></script>
+<script src="ui.js"></script>
+<script src="config.js"></script>
+<script src="coop.js"></script>
+</body>
+</html>
