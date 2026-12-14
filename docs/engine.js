@@ -165,6 +165,8 @@ function log(msg){
   const side=document.getElementById('log');
   if(side) side.innerHTML=S.log.slice(-50).map(m=>`<p>${m}</p>`).join('');
   if(side) side.scrollTop=side.scrollHeight;
+  const ticker=document.querySelector('#strip-log .tx');
+  if(ticker) ticker.innerHTML=msg;
 }
 function floatAt(c,r,text,cls){
   if(window.FX&&FX.ready()){ FX.text(c,r,text,cls); return; }

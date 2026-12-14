@@ -111,16 +111,22 @@
       </div>
       <span data-artsw></span>
       <div class="rtrack" id="rtrack"></div>
+      <button class="sidetg" id="btn-side" type="button" aria-pressed="false" aria-controls="bt-side" title="파티·로그 열기">
+        <svg viewBox="0 0 18 16" aria-hidden="true"><rect x="1.1" y="1.5" width="15.8" height="13" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11.6 1.5v13" stroke="currentColor" stroke-width="1.6"/></svg>
+        <span class="tx">로그</span>
+      </button>
     </div>
     <div class="bt-main">
       <div class="bt-board">
         <div class="map-frame"><div class="actchip" id="actchip"></div><div class="pendhint" id="pendhint" hidden></div><svg id="map" viewBox="-14 -18 528 504" preserveAspectRatio="xMidYMid meet"></svg><svg id="fx" viewBox="-14 -18 528 504" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg></div>
         <div class="bt-strip" id="initiative"></div>
       </div>
-      <aside class="bt-side">
+      <aside class="bt-side" id="bt-side">
+        <div class="side-h"><span class="k">파티 · 로그</span><button class="side-x" id="btn-side-close" type="button" title="닫기" aria-label="파티·로그 닫기">✕</button></div>
         <div class="side-roster" id="roster"></div>
         <div class="side-log" id="log"></div>
       </aside>
+      <div class="side-scrim" id="side-scrim" hidden></div>
     </div>
     <div class="logline" id="logline"></div>
     <div class="actbar" id="actbar"></div>
