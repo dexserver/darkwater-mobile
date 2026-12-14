@@ -617,6 +617,61 @@ img,svg{display:block}
 .reward-head .seal{width:52px;height:52px;margin:0 auto 8px;color:var(--gold);opacity:.9}
 .reward-head h3{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:26px}
 .reward-head p{font-family:Hahmlet,serif;color:var(--dim);font-size:12.5px;margin-top:3px}
+/* 원작식 보상: 5~6장 공개 + 영웅 차례 */
+.restline{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:0 0 8px}
+.restline .rl{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 2px;border-radius:999px;
+  background:rgba(255,255,255,.04);box-shadow:0 0 0 1px rgba(201,167,94,.16) inset;font-size:10.5px;color:var(--dim)}
+.restline .rl .av{width:20px;height:20px;border-radius:50%;overflow:hidden;background:#16211b;flex:0 0 auto}
+.restline .rl .av svg,.restline .rl .av img{width:100%;height:100%;object-fit:cover;object-position:50% 4%}
+.restline .rl b{color:var(--text);font-weight:600}
+.restline .rl i{font-style:normal;color:var(--aqua);font-weight:700}
+.rnotice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:7px 10px;border-radius:9px;
+  font-size:11.5px;line-height:1.4;background:rgba(20,30,24,.6);box-shadow:0 0 0 1px rgba(201,167,94,.18) inset;color:#c3cdc1}
+.rnotice.warn{background:rgba(62,32,24,.42);color:#e6c9bc;box-shadow:0 0 0 1px rgba(200,120,90,.3) inset}
+.rnotice.bonus{background:linear-gradient(90deg,rgba(201,167,94,.18),rgba(20,30,24,.55));color:#f0e2bb;
+  box-shadow:0 0 0 1px rgba(201,167,94,.42) inset}
+.rnotice b{color:var(--gold-hi)}
+.rnotice .rprog{margin-left:auto;font-family:"Barlow Condensed",sans-serif;font-size:10.5px;letter-spacing:.06em;color:var(--gold)}
+.horder{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:4px 0 9px}
+.hchip{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:10px;text-align:left;min-width:0;
+  background:rgba(255,255,255,.03);box-shadow:0 0 0 1px rgba(201,167,94,.14) inset;color:#c7d2c6}
+.hchip .av{width:30px;height:30px;border-radius:8px;overflow:hidden;background:#16211b;flex:0 0 auto}
+.hchip .av svg,.hchip .av img{width:100%;height:100%;object-fit:cover;object-position:50% 4%}
+.hchip .tx{flex:1;min-width:0}
+.hchip .tx b{display:block;font-size:11.5px;font-family:Hahmlet,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip .tx small{display:block;font-size:9.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hchip .st{font-size:9.5px;color:var(--dim2);flex:0 0 auto}
+.hchip.on{color:#f6edd8;background:linear-gradient(180deg,rgba(239,215,156,.22),rgba(30,40,30,.5));
+  box-shadow:0 0 0 1.5px var(--gold-hi) inset,0 0 16px rgba(239,215,156,.14)}
+.hchip.on .tx small{color:var(--gold-hi)}
+.hchip.done .tx small{color:var(--aqua)}
+.hchip.done{opacity:.92}
+.rcard .rhown{margin-left:6px;font-weight:800;letter-spacing:.04em;color:#0c2418;white-space:nowrap}
+.rgrid .rcard.off{opacity:.45}
+/* 보상 화면: 진행 버튼은 화면 아래에 붙여 두어 스크롤 없이도 누를 수 있게 */
+#scr-reward .rfoot{position:sticky;bottom:0;z-index:3;margin-top:10px;gap:6px;
+  padding:9px 0 calc(9px + var(--safe));border-radius:14px 14px 0 0;
+  background:linear-gradient(180deg,rgba(12,20,16,.96),#080e0b 62%);
+  box-shadow:0 -1px 0 rgba(201,167,94,.16) inset,0 -14px 24px rgba(4,8,6,.6)}
+#scr-reward .rfoot .tiny{margin:0 2px;line-height:1.45}
+#scr-reward .rfoot .tiny b{color:var(--gold-hi)}
+@media (min-width:560px){
+  .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .horder{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:430px){
+  .reward-head{padding:0 0 4px}
+  .reward-head .seal{width:38px;height:38px;margin-bottom:4px}
+  .reward-head h3{font-size:21px}
+  .reward-head p{font-size:11.5px}
+  .rcard{padding:9px 10px}
+  .rcard b{font-size:12.5px}
+  .rcard small{font-size:10px}
+}
+@media (max-width:430px){
+  .rnotice{font-size:10.5px;padding:6px 8px}
+  .hchip .st{display:none}
+}
 
 /* bestiary */
 .btabs{display:flex;gap:5px;padding:8px 16px;overflow-x:auto;border-bottom:1px solid var(--line-soft)}

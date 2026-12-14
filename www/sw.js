@@ -1,5 +1,5 @@
 /* DARKWATER — offline shell (network-first for the app shell, cache-first for art) */
-const CACHE = 'darkwater-v1';
+const CACHE = 'darkwater-v2';
 const SHELL = [
   './', 'index.html', 'style.css', 'coop.css',
   'data.js', 'art.js', 'engine.js', 'fx.js', 'dice3d.js', 'ui.js', 'config.js', 'coop.js',

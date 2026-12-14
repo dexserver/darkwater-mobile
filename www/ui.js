@@ -775,10 +775,13 @@ function briefEncounter(i){
 const REWARD_CAP=4;
 function showRewardScreen(){
   const E=ENCOUNTERS[S.enc];
+  /* 원작 규칙: 조우를 마친 시점의 취약 상태로 공개 장수가 정해진다 (휴식 회복 전 기준) */
+  const anyVuln=S.heroes.some(h=>h.vulnerable);
   const heals=S.heroes.map(h=>({h,v:d3()}));
   heals.forEach(({h,v})=>healHero(h,v));
-  const pool=[...REWARDS].sort(()=>Math.random()-0.5).slice(0,3);
-  UI.rewardPool=pool; UI.rewardPicked=null; UI.rewardGiven=false; UI.rewardGivenTo='';
+  const count=anyVuln?5:6;
+  const pool=[...REWARDS].sort(()=>Math.random()-0.5).slice(0,count);
+  UI.reward={pool,heals,vuln:anyVuln,turn:0,picks:S.heroes.map(()=>null)};
   const box=document.getElementById('reward-in');
   box.innerHTML=`<div class="reward-head">
       <svg class="seal" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M32 12l5 15 15 5-15 5-5 15-5-15-15-5 15-5Z" fill="currentColor" opacity=".8"/></svg>
@@ -786,62 +789,99 @@ function showRewardScreen(){
       <h3>조우 완료</h3>
       <p>${E.name} — 부패의 물결을 밀어냈다</p>
     </div>
-    <div class="list" style="margin:6px 0 12px">${heals.map(({h,v})=>`<div class="li"><div class="av">${portrait(h.id)}</div><div class="tx"><b>${h.name}</b><small>휴식 — 체력 +${v} (${h.hp}/${h.maxhp})</small></div></div>`).join('')}</div>
-    <div class="msec"><h4>보상 카드 선택 · 조우당 1장</h4>
-    <div class="rgrid" id="rpool">${pool.map((r,i)=>rewardCard(r,i,'pick')).join('')}</div>
-    <p class="tiny" id="reward-hint" style="margin-top:8px">카드 한 장을 골라 영웅에게 줍니다. 영웅마다 보상은 최대 ${REWARD_CAP}장까지 보관할 수 있습니다.</p></div>
-    <div class="mfoot"><button class="btn" id="btn-next" disabled>${S.enc+1>=ENCOUNTERS.length?'캠페인 마무리':'다음 조우'}</button></div>`;
-  document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{
-    if(UI.rewardGiven){ toast('이번 조우의 보상은 이미 받았어요'); sfx('miss'); return; }
-    const i=+b.dataset.pick;
-    pickRewardFor(pool[i],(hero)=>{
-      UI.rewardGiven=true; UI.rewardPicked=i; UI.rewardGivenTo=hero?hero.name:'';
-      document.querySelectorAll('[data-pick]').forEach(x=>{
-        const on=+x.dataset.pick===i;
-        x.classList.toggle('sel',on);
-        x.classList.toggle('off',!on);
-        if(on) x.dataset.locked='1'; else delete x.dataset.locked;
-      });
-      const nx=document.getElementById('btn-next'); if(nx) nx.disabled=false;
-      const hint=document.getElementById('reward-hint');
-      if(hint) hint.innerHTML=`✔ <b>${UI.rewardGivenTo}</b>에게 지급 완료 — 이번 조우에서는 1장만 받을 수 있습니다.`;
-      sfx('coin');
-    });
-  });
+    <div class="restline">${heals.map(({h,v})=>`<span class="rl"><span class="av">${portrait(h.id)}</span><b>${h.name}</b><i>+${v}</i></span>`).join('')}</div>
+    <div class="rnotice ${anyVuln?'warn':'bonus'}">${anyVuln?'취약한 영웅이 있어 <b>5장</b> 공개':'모든 영웅이 건재해 보너스 +1장 <b>(총 6장)</b>'}<span class="rprog" id="rprog"></span></div>
+    <div class="msec"><h4>보상 카드 펼치기 · 영웅마다 1장</h4>
+      <div class="horder" id="horder"></div>
+      <div class="rgrid" id="rpool"></div>
+    </div>
+    <div class="mfoot rfoot"><p class="tiny" id="reward-hint"></p>
+      <button class="btn" id="btn-next" disabled>${S.enc+1>=ENCOUNTERS.length?'캠페인 마무리':'다음 조우'}</button></div>`;
+  renderReward();
   document.getElementById('btn-next').onclick=()=>{
-    if(UI.rewardPicked==null){ toast('보상 카드를 하나 고르세요'); return; }
+    if(!S.heroes.every((h,i)=>UI.reward.picks[i])){ toast('영웅 모두가 한 장씩 받아야 진행할 수 있어요'); sfx('miss'); return; }
     finishEncounter();
   };
   showScreen('scr-reward');
   renderCampaign();
 }
-function pickRewardFor(reward,cb){
-  openModal(`<div class="mhead"><div><div class="k">보상</div><h3>${reward.name}</h3></div><button class="x" data-close>✕</button></div>
-    <div class="mtext">${reward.text}</div>
-    <div class="msec"><h4>누구에게 줄까? · 영웅당 ${REWARD_CAP}장</h4><div class="list">${S.heroes.map((h,i)=>{
-      const n=h.rewards.length, full=n>=REWARD_CAP;
-      return `<button class="li${full?' cap':''}" data-owner="${i}" style="text-align:left"><div class="av">${portrait(h.id)}</div>
-        <div class="tx"><b>${h.name}</b><small>${h.hp}/${h.maxhp} · 보상 ${n}/${REWARD_CAP}장${full?' · 가득 참':''}</small></div>
-        ${full?'<div class="n">교체</div>':''}</button>`;
-    }).join('')}</div></div>`);
-  document.querySelectorAll('[data-owner]').forEach(b=>b.onclick=()=>{
-    const h=S.heroes[+b.dataset.owner];
-    if(h.rewards.length>=REWARD_CAP){ replaceRewardFor(h,reward,cb); return; }
-    giveReward(h,reward);
-    cb(h);
-  });
+function renderReward(){
+  const R=UI.reward; if(!R) return;
+  const done=S.heroes.every((h,i)=>R.picks[i]);
+  const finalNext=S.enc+1>=ENCOUNTERS.length;
+  const bar=document.getElementById('horder');
+  if(bar){
+    bar.innerHTML=S.heroes.map((h,i)=>{
+      const p=R.picks[i], cur=!done&&i===R.turn, full=h.rewards.length>=REWARD_CAP;
+      return `<button type="button" class="hchip${cur?' on':''}${p?' done':''}" data-hero="${i}">
+        <span class="av">${portrait(h.id)}</span>
+        <span class="tx"><b>${h.name}</b><small>${p?`✔ ${p.name}`:(cur?'선택 중':'대기 중')}</small></span>
+        <span class="st">${p?'✔':(full?'가득':'')}</span>
+      </button>`;
+    }).join('');
+    bar.querySelectorAll('[data-hero]').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.hero;
+      if(R.picks[i]){ toast(`${S.heroes[i].name}은(는) 이미 이번 보상을 받았어요`); sfx('miss'); return; }
+      if(done) return;
+      R.turn=i; renderReward(); sfx('ui');
+    });
+  }
+  const grid=document.getElementById('rpool');
+  if(grid){
+    grid.innerHTML=R.pool.map((r,i)=>{
+      const owner=R.picks.findIndex(p=>p&&p.id===r.id);
+      const q=RARITY[r.id]||'common';
+      const kind=r.kind==='burst'?'공격':(r.kind==='healSelf'||r.kind==='healAlly')?'회복':'지원';
+      return `<button type="button" class="rcard q-${q}${owner>=0?' off':''}" data-pick="${i}"${owner>=0?' aria-disabled="true"':''}>
+        <div class="rh"><span>${RARITY_NAME[q]}</span><span>· ${kind}</span><span class="dots">${'<i></i>'.repeat(RARITY_DOTS[q])}</span>${owner>=0?`<span class="rhown">✔ ${S.heroes[owner].name}</span>`:''}</div>
+        <div class="parch"><b>${r.name}</b><small>${r.text}</small></div>
+      </button>`;
+    }).join('');
+    grid.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>pickRewardCard(+b.dataset.pick));
+  }
+  const left=S.heroes.filter((h,i)=>!R.picks[i]).length;
+  const prog=document.getElementById('rprog');
+  if(prog) prog.textContent=`· ${S.heroes.length-left}/${S.heroes.length} 수령`;
+  const hint=document.getElementById('reward-hint');
+  if(hint) hint.innerHTML=done
+    ? '✔ 모든 영웅이 이번 조우 보상을 받았어요. 남은 카드는 버려집니다.'
+    : `<b>${S.heroes[R.turn].name}</b> 차례 — 카드를 누르면 바로 지급됩니다. 아직 받지 않은 영웅을 눌러 순서를 바꿀 수 있어요. 영웅당 최대 ${REWARD_CAP}장.`;
+  const nx=document.getElementById('btn-next');
+  if(nx){
+    nx.disabled=!done;
+    nx.textContent=done?(finalNext?'캠페인 마무리':'다음 조우'):'모두 받으면 진행';
+  }
+}
+function pickRewardCard(i){
+  const R=UI.reward; if(!R) return;
+  if(S.heroes.every((h,j)=>R.picks[j])){ toast('모든 영웅이 이번 조우 보상을 받았어요'); sfx('miss'); return; }
+  const r=R.pool[i]; if(!r) return;
+  const owner=R.picks.findIndex(p=>p&&p.id===r.id);
+  if(owner>=0){ toast(`이미 ${S.heroes[owner].name}이(가) 가져간 카드예요`); sfx('miss'); return; }
+  const idx=R.turn, h=S.heroes[idx];
+  const give=()=>{
+    R.picks[idx]=r;
+    const nx=S.heroes.findIndex((x,j)=>!R.picks[j]);
+    if(nx>=0) R.turn=nx;
+    renderReward();
+    sfx('coin');
+  };
+  if(h.rewards.length>=REWARD_CAP){ replaceRewardFor(h,r,give,{cancelLabel:'취소 · 다른 카드 고르기'}); return; }
+  giveReward(h,r);
+  give();
 }
 function giveReward(h,reward){
   h.rewards.push({...reward});
   closeModal();
   log(`${h.name}이(가) ${reward.name} 획득 — 보상 ${h.rewards.length}/${REWARD_CAP}`);
 }
-function replaceRewardFor(h,reward,cb){
+function replaceRewardFor(h,reward,cb,opts){
+  const o=opts||{};
   openModal(`<div class="mhead"><div><div class="k">보상 교체 · ${h.rewards.length}/${REWARD_CAP}장</div><h3>${h.name}</h3></div><button class="x" data-close>✕</button></div>
     <div class="mtext">보상 카드는 영웅마다 <b>${REWARD_CAP}장</b>까지입니다. 새 카드 <b>${reward.name}</b>을(를) 받으려면 버릴 카드를 하나 고르세요.</div>
     <div class="msec"><h4>새로 받을 카드</h4><div class="rgrid">${rewardCard(reward,0,'',true)}</div></div>
     <div class="msec"><h4>버릴 카드</h4><div class="list">${h.rewards.map((r,i)=>`<button class="li" data-drop="${i}" style="text-align:left"><div class="tx"><b>${r.name}</b><small>${r.text}</small></div><div class="n">버리기</div></button>`).join('')}</div></div>
-    <div class="mfoot"><div class="mrow"><button class="btn ghost" data-cancel>취소 · 다른 영웅 고르기</button></div></div>`);
+    <div class="mfoot"><div class="mrow"><button class="btn ghost" data-cancel>${o.cancelLabel||'취소'}</button></div></div>`);
   document.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{
     const i=+b.dataset.drop, dropped=h.rewards[i];
     h.rewards[i]={...reward};
@@ -850,7 +890,7 @@ function replaceRewardFor(h,reward,cb){
     cb(h);
   });
   const c=document.querySelector('[data-cancel]');
-  if(c) c.onclick=()=>pickRewardFor(reward,cb);
+  if(c) c.onclick=()=>{ if(o.onCancel) o.onCancel(); else closeModal(); };
 }
 function showDefeat(){
   openModal(`<div class="mhead"><div><div class="k">여정 중단</div><h3>파티가 쓰러졌다</h3></div></div>
@@ -911,7 +951,7 @@ function openRules(){
       <p style="margin-top:8px"><b>취약</b> — 체력 0이 되면 쓰러지지 않고 취약이 되어 카드가 발버둥·방해·엄호로 뒤집힌다. 취약 상태에서 또 피해를 받으면 카드가 감염되어 비용이 2가 된다.</p>
       <p style="margin-top:8px"><b>오염</b> — 오염 상태에서는 발버둥(에너지 1)으로만 벗어날 수 있다.</p>
       <p style="margin-top:8px"><b>적 턴</b> — 영웅 한 명의 턴이 끝날 때마다 가장 가까운 적 그룹이 활성화된다. 라운드가 바뀌면 검은 → 붉은 → 오염의 조류 순으로 행동 주사위가 바뀐다.</p>
-      <p style="margin-top:8px"><b>조우</b> — 목표를 달성하면 보상 카드 1장과 D3 휴식 회복을 얻는다. 조우마다 보상은 <b>1장만</b> 고를 수 있고, 영웅 한 명이 보유할 수 있는 보상 카드는 <b>최대 4장</b> — 가득 차면 기존 카드 하나를 버리고 교체한다. 진행은 자동 저장된다.</p>
+      <p style="margin-top:8px"><b>조우</b> — 목표를 달성하면 D3 휴식 회복과 함께 보상 카드를 펼친다. 파티에 취약한 영웅이 하나라도 있으면 <b>5장</b>, 모두 건재하면 보너스로 <b>6장</b>을 공개하고, 영웅이 돌아가며 각자 <b>1장</b>씩 고른다. 영웅 한 명이 보유할 수 있는 보상 카드는 <b>최대 4장</b> — 가득 차면 기존 카드 하나를 버리고 교체한다. 진행은 자동 저장된다.</p>
     </div>
     <div class="mfoot"><button class="btn ghost" data-close>닫기</button></div>`);
 }
