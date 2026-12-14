@@ -1,0 +1,14 @@
+{
+  "appId": "com.hyoshin.darkwater",
+  "appName": "Darkwater",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

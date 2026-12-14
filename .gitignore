@@ -1,0 +1,10 @@
+node_modules/
+android/
+.gradle/
+build/
+*.apk
+*.aab
+*.log
+__pycache__/
+shots/
+.DS_Store
