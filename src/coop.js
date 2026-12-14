@@ -434,6 +434,7 @@ const Coop = (function(){
         subscribe();
         publish({t:'hello',from:st.myId,name:st.myName,v:VERSION}, {toHost:true});
         st.busyMsg='호스트를 찾는 중…';
+        startHeartbeat();
         renderModal(); syncPill();
         // 6.5초 안에 lobby가 안 오면 실패 안내
         setTimeout(()=>{
@@ -476,7 +477,7 @@ const Coop = (function(){
       if(isGuest()) publish({t:'ping',from:st.myId},{toHost:true});
       else {
         let changed=false;
-        st.members.forEach(m=>{ if(m.id!==st.myId && m.online && now()-(m.last||0)>26000){ m.online=false; changed=true; dropMemberHeroes(m.id); } });
+        st.members.forEach(m=>{ if(m.id!==st.myId && m.online && now()-(m.last||0)>45000){ m.online=false; changed=true; dropMemberHeroes(m.id, m.name); } });
         if(changed){ publishLobby(true); }
       }
     }, 9000);
@@ -548,6 +549,7 @@ const Coop = (function(){
       mem.online=true; mem.last=now(); mem.name = clamp(m.name||mem.name,12);
       publishLobby(true);
       flushState(true);
+      syncPill();
       if(modal && modal.classList.contains('on')) renderModal();
       return;
     }
@@ -559,7 +561,7 @@ const Coop = (function(){
     if(m.t==='bye'){
       if(isHost()){
         const mem=st.members.find(x=>x.id===m.from);
-        if(mem){ const nm=mem.name; st.members = st.members.filter(x=>x.id!==mem.id); dropMemberHeroes(mem.id, nm); publishLobby(true); if(modal && modal.classList.contains('on')) renderModal(); toast(nm+' 님이 나갔습니다'); }
+        if(mem){ const nm=mem.name; st.members = st.members.filter(x=>x.id!==mem.id); dropMemberHeroes(mem.id, nm); publishLobby(true); syncPill(); if(modal && modal.classList.contains('on')) renderModal(); toast(nm+' 님이 나갔습니다'); }
       } else if(m.host){
         leaveRoom(false);
         toast('호스트가 방을 닫았습니다 — 혼자 계속 플레이합니다');
@@ -940,32 +942,25 @@ const Coop = (function(){
     const battle = on && on.id==='scr-battle';
     if(!inRoom() || !battle || typeof S==='undefined' || !S){
       turnbar.classList.remove('on','mine');
+      turnbar.style.bottom='';
       document.body.classList.remove('cw-locked');
       return;
     }
-    turnbar.classList.add('on');
     const mine = ownsTurn();
-    const enemyTurn = S.busy || S.phase==='enemy';
-    if(S.over){
-      turnbar.classList.remove('mine');
-      turnbar.innerHTML = `<span>${S.over==='win'?'조우 완료 — 보상 선택 중':'파티 전멸 — 호스트 화면 대기'}</span>`;
-      document.body.classList.remove('cw-locked');
-      return;
-    }
-    if(enemyTurn){
-      turnbar.classList.remove('mine');
-      turnbar.innerHTML = `<span><i class="spin"></i>적 활성화 중…</span>`;
-      document.body.classList.add('cw-locked');
-      return;
-    }
-    if(mine){
-      turnbar.classList.add('mine');
-      turnbar.innerHTML = `<span>내 차례 — ${escH(S.heroes[S.turnIdx]?S.heroes[S.turnIdx].name:'')}</span>`;
-      document.body.classList.remove('cw-locked');
-    }else{
+    const acting = !S.over && S.phase==='hero' && !S.busy;
+    /* 잠금 배너는 '다른 사람의 영웅 턴'에만 — 내 턴에는 행동 패널이 그대로 살아 있다 */
+    if(acting && !mine){
+      const bar=document.getElementById('actbar');
+      const bh=bar?Math.round(bar.getBoundingClientRect().height):120;
+      turnbar.style.bottom=(bh+8)+'px';
+      turnbar.classList.add('on');
       turnbar.classList.remove('mine');
       turnbar.innerHTML = `<span><i class="spin"></i>${escH(ownerName(S.turnIdx))} 님의 턴 진행 중…</span>`;
       document.body.classList.add('cw-locked');
+    }else{
+      turnbar.classList.remove('on','mine');
+      turnbar.style.bottom='';
+      document.body.classList.remove('cw-locked');
     }
   }
 

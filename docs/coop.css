@@ -24,7 +24,7 @@
 /* ---------- turn banner ---------- */
 #cw-turnbar{
   position:fixed; left:0; right:0; z-index:63;
-  top:calc(env(safe-area-inset-top,0px) + 80px);
+  bottom:calc(env(safe-area-inset-bottom,0px) + 112px);
   display:none; justify-content:center; pointer-events:none;
 }
 #cw-turnbar.on{display:flex}

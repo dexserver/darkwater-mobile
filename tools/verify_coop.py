@@ -212,15 +212,19 @@ async def main():
             await host.wait_for_function("typeof S!=='undefined' && S && !S.busy && S.phase==='hero' && S.turnIdx===1", timeout=60000)
             await guest.wait_for_function("typeof S!=='undefined' && S && !S.busy && S.phase==='hero' && S.turnIdx===1", timeout=20000)
             step('turn passes to guest hero', True)
-            await guest.wait_for_function("document.getElementById('cw-turnbar').classList.contains('mine')", timeout=10000)
+            await guest.wait_for_function("!document.body.classList.contains('cw-locked')", timeout=10000)
             locked = await guest.evaluate("document.body.classList.contains('cw-locked')")
-            step('guest turn banner + unlocked controls', not locked)
+            banner = await guest.evaluate("document.getElementById('cw-turnbar').classList.contains('on')")
+            step('guest turn: controls unlocked, no lock banner', (not locked) and (not banner))
             await guest.screenshot(path=str(SHOTS / '07-guest-turn.png'))
             report['shots'].append(str(SHOTS / '07-guest-turn.png'))
 
             # host is locked out of the guest's turn
             host_locked = await host.evaluate("document.body.classList.contains('cw-locked')")
-            step('host locked during guest turn', host_locked)
+            host_banner = await host.evaluate("document.getElementById('cw-turnbar').textContent")
+            members = await host.evaluate("Coop.state().members.length")
+            step('host locked during guest turn', host_locked and '턴' in host_banner, host_banner.strip())
+            step('guest stays a member (heartbeat)', members == 2, f'members={members}')
 
             # ---------------- guest acts -> host rolls -> both move ----------------
             await guest.click('#actbar [data-expend="move"]')
