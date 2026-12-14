@@ -113,6 +113,7 @@ errors: []
   - 워크플로우 파일 푸시: `refusing to allow a GitHub App to create or update workflow ... without 'workflows' permission`
   - `POST /repos/.../pages`: `403 Resource not accessible by integration` (build_type=workflow/legacy 모두)
   - 워크플로우 파일 생성 API도 같은 403 → 우회 불가.
+- 2026-12-15 00:22 KST 기준 마지막 재확인도 동일(워크플로우 403 / `pages` 404 / 사이트 404).
 - 권한이 열리면 남은 절차(2분):
   1. `.github/workflows/{build-apk.yml,pages.yml}` 푸시(`.git/info/exclude`에서 제거 후)
   2. `gh api -X POST repos/dexserver/darkwater-mobile/pages -f build_type=workflow`
