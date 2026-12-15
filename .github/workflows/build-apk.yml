@@ -1,0 +1,109 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Sanity check web bundle
+        run: |
+          set -e
+          test -f www/index.html
+          test -f www/coop.js
+          test -f www/assets/vendor/mqtt.min.js
+          echo "www/ files: $(find www -type f | wc -l)"
+
+      - name: Add / sync Android platform
+        run: |
+          set -e
+          if [ ! -d android ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Ensure INTERNET permission
+        run: |
+          set -e
+          MAN=android/app/src/main/AndroidManifest.xml
+          if ! grep -q 'android.permission.INTERNET' "$MAN"; then
+            sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application|' "$MAN"
+          fi
+          grep -n 'uses-permission\|<application' "$MAN" | head -20
+
+      - name: Build debug APK
+        run: |
+          set -e
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: |
+          set -e
+          SRC=$(find android/app/build/outputs/apk/debug -name '*.apk' | head -1)
+          echo "built: $SRC"
+          cp "$SRC" Darkwater-Coop.apk
+          ls -lh Darkwater-Coop.apk
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darkwater-Coop-apk
+          path: Darkwater-Coop.apk
+          retention-days: 90
+
+      - name: Publish GitHub Release (stable download URL)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Darkwater Co-op — 최신 APK
+          body: |
+            워해머 퀘스트: 다크워터 — 초대 링크 협동 플레이 APK (debug build)
+
+            · 빌드: ${{ github.run_number }} (${{ github.sha }})
+            · 웹(브라우저) 버전: https://dexserver.github.io/darkwater-mobile/
+            · 설치: 아래 APK를 내려받아 "출처를 알 수 없는 앱" 허용 후 설치하세요.
+            · 친구 초대: 게임 타이틀 → 🤝 친구와 함께하기 → 방 만들기 → 링크/코드 공유
+          files: Darkwater-Coop.apk
+          make_latest: true
+          overwrite_files: true
+
+      - name: Summary
+        run: |
+          echo "### 다크워터 APK" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "- APK: https://github.com/${{ github.repository }}/releases/latest/download/Darkwater-Coop.apk" >> $GITHUB_STEP_SUMMARY
+          echo "- Artifact: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "- Web: https://${{ github.repository_owner }}.github.io/darkwater-mobile/" >> $GITHUB_STEP_SUMMARY
